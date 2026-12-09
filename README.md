@@ -77,10 +77,6 @@ This is an honest list of known limitations. Read it before relying on the proje
   multipliers, and have been removed. `benchmarks/` contains real scripts you can run
   yourself, but no verified results ship in this repo.
 - **Known issues** (see `docs/internal/ROADMAP_HONEST.md` for detail):
-  - `HuggingFaceRegistry.upload_model()` logs a warning and returns `True` without
-    actually uploading.
-  - `observability`'s OpenTelemetry backend registers an `inference_speedup` gauge with
-    no callback, so it never reports a value.
   - `tests/test_onnx_runtime.py` and `tests/test_platform_onnx_predict.py` are skipped in
     CI (`onnx` not installed) and currently fail if forced, due to an `onnx` /
     `onnxruntime` IR-version mismatch.
@@ -235,7 +231,8 @@ cargo test --release
 ## Known issues and deferred work
 
 **Blocked / failed:**
-- The project is an archive candidate; no production path.
+- Auth on the HTTP servers, a CLI, and finishing or removing the placeholder
+  `llm_optimization`/`edge_deployment` modules and the disconnected Rust `_core`.
 
 **Rejected / deferred:**
 - Multi-cloud backends and dashboards.

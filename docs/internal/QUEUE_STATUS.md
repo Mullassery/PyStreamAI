@@ -6,7 +6,8 @@ This file records what was shipped, what is blocked/failed, and what is rejected
 - Portable BentoML model/API manifest generation and service template handoff.
 
 ## Blocked / failed
-- The project is an archive candidate; no production path.
+- Auth on the HTTP servers, a CLI, and finishing or removing the placeholder
+  `llm_optimization`/`edge_deployment` modules and the disconnected Rust `_core`.
 
 ## Rejected / deferred
 - Multi-cloud backends and dashboards.
