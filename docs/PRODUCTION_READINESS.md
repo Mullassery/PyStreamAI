@@ -1,6 +1,6 @@
 # Production Readiness Assessment: pystreamai
 
-**Repository:** /Users/georgimullassery/Desktop/Projects/pystreamai
+**Repository:** https://github.com/Mullassery/PyStreamAI
 **Assessment Date:** 2026-10-27T06:21:18Z
 **Assessment Type:** Read-only audit (no source code modifications)
 

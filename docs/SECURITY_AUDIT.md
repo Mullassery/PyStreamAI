@@ -1,7 +1,7 @@
 # Security Vulnerability Audit - pystreamai
 
 **Audit Date:** 2026-10-27
-**Repository:** /Users/georgimullassery/Desktop/Projects/pystreamai
+**Repository:** https://github.com/Mullassery/PyStreamAI
 **Total Findings:** 5
 
 ## Summary
