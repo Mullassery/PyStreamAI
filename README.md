@@ -245,14 +245,67 @@ Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and
 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) first, and report security issues per
 [SECURITY.md](SECURITY.md).
 
-## Related projects
+## Part of LLM Tooling & Intelligence
 
-- [PyStreamXL](../PyStreamXL) — stream large Excel workbooks with constant memory
-- [PyStreamPDF](../PyStreamPDF) — token-efficient PDF extraction for RAG
-- [PyStreamMCP](../PyStreamMCP) — context and token optimization for AI agents
-- [PyStreamAI](../PyStreamAI) — ML deployment toolkit (canary/A-B, cost tracking, ONNX)
-- [PyTokenCalc](../PyTokenCalc) — LLM token counting and cost estimation
-- [Browse all projects](../Mullassery-profile)
+PyStreamAI is one of ten tools in the [LLM Tooling & Intelligence](https://github.com/Mullassery#llm-tooling--intelligence) family. Each tool runs on its own and owns one job. Shared contracts between them are being added; this section says plainly which connections exist today and which are planned.
+
+| Layer | Repo | Owns |
+|---|---|---|
+| Core infrastructure | [PyTokenCalc](https://github.com/Mullassery/PyTokenCalc) | Token counts, the price list, usage reconciliation |
+|  | [PyInferenceManager](https://github.com/Mullassery/PyInferenceManager) | Routing model calls across hosted and local providers |
+|  | [OpenAnchor](https://github.com/Mullassery/OpenAnchor) | Attributing token usage and cost inside your app |
+|  | **PyStreamAI** (this repo) | Serving and deploying your own models |
+| Context engineering | [PyContextFold](https://github.com/Mullassery/PyContextFold) | Folding content to fit a token budget, with loss labels |
+|  | [PyStreamMCP](https://github.com/Mullassery/PyStreamMCP) | Query planning and source discovery for agents |
+|  | [PyStreamPDF](https://github.com/Mullassery/PyStreamPDF) | Turning PDFs into token-budgeted chunks |
+| RAG intelligence | [PyVectorHound](https://github.com/Mullassery/PyVectorHound) | Why retrieval is weak |
+| Agent observability | [PyAgentHound](https://github.com/Mullassery/PyAgentHound) | Why an agent run failed |
+| Applied AI | [PyInterviewBot](https://github.com/Mullassery/PyInterviewBot) | Voice AI interviews on local models |
+
+### What this repo owns
+
+**Owns**
+
+- Deploying and serving self-hosted models: batching, scheduling, hot reload, ONNX Runtime
+- Canary and A/B rollout between versions of your own model
+- Compute (GPU-time) cost of the models it serves
+
+**Does not own** (and who does)
+
+- Choosing between providers: [PyInferenceManager](https://github.com/Mullassery/PyInferenceManager)
+- Token prices: [PyTokenCalc](https://github.com/Mullassery/PyTokenCalc)
+- Response caching: [PyInferenceManager](https://github.com/Mullassery/PyInferenceManager)
+- Spend attribution: [OpenAnchor](https://github.com/Mullassery/OpenAnchor)
+
+**Overlaps still in the code** (to be handed to the owner)
+
+- Token pricing in `cost_tracking.Pricing`: to come from [PyTokenCalc](https://github.com/Mullassery/PyTokenCalc) (GPU cost stays here)
+- `advanced_caching.py` response caching: belongs to [PyInferenceManager](https://github.com/Mullassery/PyInferenceManager) (the model-weight cache in `serving.ModelCache` stays here)
+
+Where this repo's code still overlaps another tool's job, the owner's version is the reference and this repo will delegate to it.
+
+### Works with today
+
+- [PyContextFold](https://github.com/Mullassery/PyContextFold) has an optional benchmark adapter (`pycontextfold[inference]`).
+- No other family member is called or imported today.
+
+### Planned family integrations
+
+- Emit `llm-usage.v1` records and standard `gen_ai.*` span attributes (today it emits `pystreamai.inference.latency` only).
+- Load token prices from [PyTokenCalc](https://github.com/Mullassery/PyTokenCalc); keep GPU pricing here.
+- Use [PyInferenceManager](https://github.com/Mullassery/PyInferenceManager)'s semantic cache instead of its own.
+
+### Privacy, PII and consent
+
+- No PII handling was found in the serving path.
+- Planned: a documented local-only profile, in which no request leaves the machine.
+- The family's privacy plumbing is planned to use [PyConsent](https://github.com/Mullassery/PyConsent) (consent decisions), [PyPrivacyCore](https://github.com/Mullassery/PyPrivacyCore) (records of processing, retention, DPIA screening) and [PyDSR](https://github.com/Mullassery/PyDSR) (access and erasure requests), shared with the MarTech tools.
+
+### Other related projects
+
+- [PyStreamXL](https://github.com/Mullassery/PyStreamXL) — stream large Excel workbooks with constant memory
+
+[Browse all projects →](https://github.com/Mullassery)
 
 ## License
 
