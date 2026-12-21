@@ -1,9 +1,18 @@
 # PyStreamAI
 
-[![PyPI](https://img.shields.io/pypi/v/pystreamai)](https://pypi.org/project/pystreamai/)
-[![CI](../PyStreamAI/actions/workflows/tests.yml/badge.svg)](../PyStreamAI/actions/workflows/tests.yml)
-[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue)](https://www.python.org)
-[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](./LICENSE)
+<!-- badges:start -->
+[![PyPI Version](https://img.shields.io/pypi/v/pystreamai?logo=pypi&logoColor=white)](https://pypi.org/project/pystreamai/)
+[![PyPI Downloads](https://img.shields.io/pypi/dm/pystreamai?label=downloads%2Fmonth&logo=pypi&logoColor=white)](https://pypistats.org/packages/pystreamai)
+[![Python Versions](https://img.shields.io/pypi/pyversions/pystreamai?logo=python&logoColor=white)](https://pypi.org/project/pystreamai/)
+[![License](https://img.shields.io/github/license/Mullassery/PyStreamAI)](https://github.com/Mullassery/PyStreamAI/blob/main/LICENSE)
+
+[![CI](https://github.com/Mullassery/PyStreamAI/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Mullassery/PyStreamAI/actions/workflows/tests.yml)
+
+[![GitHub Stars](https://img.shields.io/github/stars/Mullassery/PyStreamAI?style=social)](https://github.com/Mullassery/PyStreamAI/stargazers)
+[![GitHub Forks](https://img.shields.io/github/forks/Mullassery/PyStreamAI?style=social)](https://github.com/Mullassery/PyStreamAI/forks)
+[![Last Commit](https://img.shields.io/github/last-commit/Mullassery/PyStreamAI)](https://github.com/Mullassery/PyStreamAI/commits/main)
+[![Open Issues](https://img.shields.io/github/issues/Mullassery/PyStreamAI)](https://github.com/Mullassery/PyStreamAI/issues)
+<!-- badges:end -->
 
 An ML deployment toolkit: canary/A-B routing, cost tracking, request scheduling, hot model reload, and ONNX Runtime inference.
 
