@@ -101,6 +101,20 @@ disconnected prototype. v2.0.0 introduced breaking changes to `TrainingJob.wait(
 `Platform.serve()`, `InferenceServer.predict()`, and `create_api_server()` — see the
 changelog and `docs/internal/ROADMAP_HONEST.md` before upgrading.
 
+## What is tested
+
+**Well**: automated tests run the real code, including failures, against the real database or service it needs. **Partly**: only some paths are tested, or a local stand-in replaces the outside service. **No**: no automated test runs it. Try anything not marked **Well** with your own setup before you rely on it.
+
+| Area | Tested | How | Not tested |
+|---|---|---|---|
+| Canary and A/B routing, budgets, scheduling | **Well** | Python tests | Several servers sharing one state |
+| HTTP serving | **Partly** | Python tests in one process | Heavy use; needs the API extra |
+| ONNX models | **Partly** | A small real model | Large models and GPUs |
+| Model registry | **Partly** | What happens without MLflow | A real MLflow or Hugging Face account |
+| Hot reload, caching, edge, LLM tuning, dashboard | **Partly** | Unit tests of each part | Not connected: call it yourself |
+
+Last checked: 2026-12-23.
+
 ## Installation
 
 ```bash
