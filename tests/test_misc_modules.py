@@ -2,8 +2,8 @@
 dashboard, edge_deployment, llm_optimization, observability, onnx_runtime.
 
 These modules are mostly self-contained calculators/bookkeeping utilities
-(several - e.g. ModelQuantizer, InferenceOptimizationPlan - return fixed
-placeholder numbers rather than measuring a real model; see README). Tests
+(InferenceOptimizationPlan returns fixed rule-of-thumb numbers rather than
+measuring a real model; see README). Tests
 here check the real, deterministic control-flow/bookkeeping logic.
 """
 
@@ -11,8 +11,13 @@ import pytest
 
 from pystreamai.advanced_caching import ResultCache, EmbeddingCache
 from pystreamai.dashboard import MetricsCollector, Dashboard
-from pystreamai.edge_deployment import EdgeDeviceSpec, EdgeDevice, ModelQuantizer
-from pystreamai.llm_optimization import PromptCache, PagedAttention
+from pystreamai.edge_deployment import (
+    EdgeDeploymentPipeline,
+    EdgeDevice,
+    EdgeDeviceSpec,
+    ModelQuantizer,
+)
+from pystreamai.llm_optimization import LLMOptimizationEngine, PagedAttention, PromptCache
 from pystreamai.observability import OpenTelemetryBackend
 from pystreamai.monitoring import InferenceMetric
 
@@ -102,12 +107,43 @@ class TestEdgeDeviceSpec:
         assert spec.max_model_size_mb == 1
 
 
-class TestModelQuantizer:
-    def test_int4_is_smaller_than_int8(self):
-        int8 = ModelQuantizer.quantize_int8("m.onnx", "out")
-        int4 = ModelQuantizer.quantize_int4("m.onnx", "out")
-        assert int4["quantized_size_mb"] < int8["quantized_size_mb"]
-        assert int4["compression_ratio"] > int8["compression_ratio"]
+class TestEdgeDeployment:
+    def test_quantizer_raises_instead_of_reporting_made_up_sizes(self):
+        with pytest.raises(NotImplementedError):
+            ModelQuantizer.quantize_int8("m.onnx", "out")
+
+    def test_checklist_uses_the_real_file_size(self, tmp_path):
+        model = tmp_path / "m.onnx"
+        model.write_bytes(b"0" * (2 * 1024 * 1024))
+        checklist = EdgeDeploymentPipeline(str(model), EdgeDevice.ESP32).get_deployment_checklist()
+        assert checklist["model_size_ok"] is False  # 2MB on a 1MB budget
+
+
+class TestLLMOptimizationEngine:
+    class Model:
+        calls = 0
+
+        def generate(self, prompt, max_tokens):
+            self.calls += 1
+            return f"answer to {prompt}"
+
+    def test_repeat_prompt_returns_the_real_cached_output(self):
+        model = self.Model()
+        engine = LLMOptimizationEngine(model)
+        first, _ = engine.generate("q")
+        second, metrics = engine.generate("q")
+        assert first == second == "answer to q"
+        assert metrics["cache_hit"] is True
+        assert model.calls == 1
+
+    def test_prompts_sharing_a_long_prefix_do_not_collide(self):
+        engine = LLMOptimizationEngine(self.Model())
+        prefix = "x" * 200
+        assert engine.generate(prefix + "a")[0] != engine.generate(prefix + "b")[0]
+
+    def test_speculative_decoding_raises(self):
+        with pytest.raises(NotImplementedError):
+            LLMOptimizationEngine(self.Model()).enable_speculative_decoding(self.Model())
 
 
 class TestPromptCache:

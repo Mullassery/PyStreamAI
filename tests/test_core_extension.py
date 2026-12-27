@@ -16,22 +16,14 @@ pystreamai_core = pytest.importorskip(
 
 
 class TestPlatform:
-    def test_train_returns_confirmation_string(self):
+    @pytest.mark.parametrize(
+        ("method", "args"),
+        [("train", ("m", "d.csv")), ("serve", ("m", 3)), ("predict", ("m", "x"))],
+    )
+    def test_unimplemented_methods_raise(self, method, args):
         platform = pystreamai_core.Platform()
-        result = platform.train("model-1", "dataset.csv")
-        assert "model-1" in result
-        assert "dataset.csv" in result
-
-    def test_serve_returns_confirmation_string(self):
-        platform = pystreamai_core.Platform()
-        result = platform.serve("model-1", 3)
-        assert "model-1" in result
-        assert "3" in result
-
-    def test_predict_returns_confirmation_string(self):
-        platform = pystreamai_core.Platform()
-        result = platform.predict("model-1", "input-data")
-        assert "model-1" in result
+        with pytest.raises(NotImplementedError, match=method):
+            getattr(platform, method)(*args)
 
     def test_optimize_inference_reports_a_speedup(self):
         platform = pystreamai_core.Platform()

@@ -16,6 +16,12 @@ use inference::{InferenceOptimizer, ModelOptimizationPlan};
 use gpu::{GPUInfo, CUDAProfiler};
 use memory_manager::MemoryPool;
 
+fn not_implemented(method: &str) -> PyErr {
+    pyo3::exceptions::PyNotImplementedError::new_err(format!(
+        "_core.Platform.{method}() is not implemented; use pystreamai.Platform instead"
+    ))
+}
+
 #[pyclass]
 pub struct Platform {
     scheduler: Scheduler,
@@ -45,16 +51,16 @@ impl Platform {
         ))
     }
 
-    fn train(&self, model_id: String, dataset: String) -> PyResult<String> {
-        Ok(format!("Training model {} on dataset {}", model_id, dataset))
+    fn train(&self, _model_id: String, _dataset: String) -> PyResult<String> {
+        Err(not_implemented("train"))
     }
 
-    fn serve(&self, model_id: String, replicas: usize) -> PyResult<String> {
-        Ok(format!("Serving model {} with {} replicas", model_id, replicas))
+    fn serve(&self, _model_id: String, _replicas: usize) -> PyResult<String> {
+        Err(not_implemented("serve"))
     }
 
-    fn predict(&self, model_id: String, data: String) -> PyResult<String> {
-        Ok(format!("Prediction from model {}: {}", model_id, data))
+    fn predict(&self, _model_id: String, _data: String) -> PyResult<String> {
+        Err(not_implemented("predict"))
     }
 }
 

@@ -282,7 +282,7 @@ LLM-specific optimization engine.
 - `model`: Base model
 
 **Methods:**
-- `enable_speculative_decoding(draft_model)` — Enable speculative decoding
+- `enable_speculative_decoding(draft_model)` — Not implemented; raises `NotImplementedError`
 - `enable_prompt_caching()` — Enable prompt caching
 - `enable_paged_attention()` — Enable paged attention
 
@@ -291,7 +291,6 @@ LLM-specific optimization engine.
 from pystreamai.llm_optimization import LLMOptimizationEngine
 
 engine = LLMOptimizationEngine(model)
-engine.enable_speculative_decoding(draft_model)
 engine.enable_prompt_caching()
 
 output, metrics = engine.generate("What is AI?", max_tokens=100)
@@ -301,7 +300,7 @@ output, metrics = engine.generate("What is AI?", max_tokens=100)
 
 ### `EdgeDeploymentPipeline(model_path, target_device)`
 
-Prepare model for edge deployment.
+Check a model file against a device. Quantizing and compiling are not implemented.
 
 **Parameters:**
 - `model_path` (str): Path to model
@@ -316,8 +315,7 @@ pipeline = EdgeDeploymentPipeline(
     target_device=EdgeDevice.RASPBERRY_PI
 )
 
-result = pipeline.prepare_model()
-# Auto-quantizes and compiles for target device
+checklist = pipeline.get_deployment_checklist()
 ```
 
 **Supported Devices:**

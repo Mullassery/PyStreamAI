@@ -1,6 +1,7 @@
 """LLM-Specific Optimizations - Speculative decoding, prompt caching, paged attention"""
 
 import logging
+import time
 from typing import Dict, Any, Optional, List, Tuple
 from dataclasses import dataclass
 from enum import Enum
@@ -23,84 +24,18 @@ class SpeculativeDecodingConfig:
     num_draft_tokens: int = 5  # How many tokens to generate ahead
     verification_batch_size: int = 32
     fallback_to_greedy: bool = True
-    expected_speedup: float = 2.5  # 2.5x on average
 
 
 class SpeculativeDecoder:
-    """Speculative decoding for LLMs - generate multiple tokens, verify with main model"""
+    """Speculative decoding. Not implemented: constructing it raises.
+
+    It needs token-level access to both models (draft logits, target-model
+    verification), which the ``model.generate(prompt, max_tokens)`` interface
+    used here does not provide.
+    """
 
     def __init__(self, main_model, draft_model, config: Optional[SpeculativeDecodingConfig] = None):
-        self.main_model = main_model
-        self.draft_model = draft_model
-        self.config = config or SpeculativeDecodingConfig()
-        self.verified_tokens = 0
-        self.rejected_tokens = 0
-
-    def generate(self, prompt: str, max_tokens: int = 100) -> str:
-        """Generate using speculative decoding"""
-        output = prompt
-        tokens_generated = 0
-
-        while tokens_generated < max_tokens:
-            # Step 1: Draft model generates multiple tokens
-            draft_tokens = self._draft_tokens(output, self.config.num_draft_tokens)
-
-            if not draft_tokens:
-                break
-
-            # Step 2: Verify tokens with main model
-            verified = self._verify_tokens(output, draft_tokens)
-
-            if verified:
-                # All tokens verified - add them and continue
-                output += verified
-                tokens_generated += len(verified.split())
-                self.verified_tokens += len(verified.split())
-            else:
-                # Some tokens rejected - add what was accepted
-                if isinstance(verified, str) and verified:
-                    output += verified
-                    tokens_generated += len(verified.split())
-
-            # If no tokens verified, fall back to greedy or break
-            if not verified:
-                if self.config.fallback_to_greedy:
-                    token = self._greedy_token(output)
-                    output += token
-                    tokens_generated += 1
-                else:
-                    break
-
-        return output
-
-    def _draft_tokens(self, prompt: str, num_tokens: int) -> str:
-        """Generate draft tokens with small model"""
-        # Simplified - would call actual model
-        return "draft " * num_tokens
-
-    def _verify_tokens(self, prompt: str, draft_tokens: str) -> str:
-        """Verify draft tokens with main model"""
-        # Simplified - would compare probabilities
-        self.verified_tokens += 1
-        return draft_tokens
-
-    def _greedy_token(self, prompt: str) -> str:
-        """Generate single token greedily"""
-        return "token "
-
-    def get_stats(self) -> Dict[str, Any]:
-        """Get speculation statistics"""
-        total_tokens = self.verified_tokens + self.rejected_tokens
-        acceptance_rate = (
-            self.verified_tokens / total_tokens * 100 if total_tokens > 0 else 0
-        )
-
-        return {
-            "verified_tokens": self.verified_tokens,
-            "rejected_tokens": self.rejected_tokens,
-            "acceptance_rate": acceptance_rate,
-            "estimated_speedup": self.config.expected_speedup,
-        }
+        raise NotImplementedError("speculative decoding is not implemented")
 
 
 class PromptCache:
@@ -114,8 +49,9 @@ class PromptCache:
 
     def get_cache_key(self, prompt: str) -> str:
         """Generate cache key from prompt"""
-        # Simplified - would use actual hash
-        return prompt[:100]
+        # The whole prompt: a truncated key would hand one prompt's cached
+        # output to a different prompt that merely starts the same way.
+        return prompt
 
     def lookup(self, prompt: str) -> Optional[Dict[str, Any]]:
         """Lookup cached computation"""
@@ -230,15 +166,12 @@ class LLMOptimizationEngine:
 
     def __init__(self, model):
         self.model = model
-        self.speculative_decoder: Optional[SpeculativeDecoder] = None
         self.prompt_cache = PromptCache()
         self.paged_attention = PagedAttention()
-        self.total_latency_saved_ms = 0.0
 
     def enable_speculative_decoding(self, draft_model, config: Optional[SpeculativeDecodingConfig] = None) -> None:
-        """Enable speculative decoding"""
-        self.speculative_decoder = SpeculativeDecoder(self.model, draft_model, config)
-        logger.info("Speculative decoding enabled")
+        """Not implemented; raises ``NotImplementedError``."""
+        SpeculativeDecoder(self.model, draft_model, config)
 
     def enable_prompt_caching(self) -> None:
         """Enable prompt caching"""
@@ -249,58 +182,26 @@ class LLMOptimizationEngine:
         logger.info("Paged attention enabled")
 
     def generate(self, prompt: str, max_tokens: int = 100) -> Tuple[str, Dict[str, Any]]:
-        """Generate with all optimizations enabled"""
-        metrics = {
-            "cache_hit": False,
-            "speculative_speedup": 1.0,
-            "memory_saved": 0,
-            "latency_ms": 0,
-        }
+        """Generate, reusing the stored output when this exact request was seen before"""
+        start = time.perf_counter()
 
-        # Check prompt cache
         cached = self.prompt_cache.lookup(prompt)
-        if cached:
-            metrics["cache_hit"] = True
-            logger.info("Prompt cache hit - latency: ~0ms")
-            return prompt + "cached_response", metrics
-
-        # Generate with speculative decoding
-        if self.speculative_decoder:
-            output = self.speculative_decoder.generate(prompt, max_tokens)
-            stats = self.speculative_decoder.get_stats()
-            metrics["speculative_speedup"] = stats["acceptance_rate"] / 100
+        # A different token limit is a different request.
+        hit = cached is not None and cached["tokens"] == max_tokens
+        if hit:
+            output = cached["embeddings"]["output"]
         else:
             output = self.model.generate(prompt, max_tokens)
+            self.prompt_cache.store(prompt, {"output": output}, max_tokens)
 
-        # Store in cache
-        self.prompt_cache.store(prompt, {}, max_tokens)
-
-        # Get memory stats from paged attention
-        memory_stats = self.paged_attention.get_memory_usage()
-        metrics["memory_saved"] = memory_stats["total_tokens_cached"]
-
-        # Estimate total latency reduction
-        cache_reduction = 0.1 if metrics["cache_hit"] else 0  # 10% if cache hit
-        speculative_reduction = (1 - metrics["speculative_speedup"]) * 0.3  # Up to 30%
-        total_reduction = cache_reduction + speculative_reduction
-
-        estimated_latency_saved = 100 * total_reduction  # Base 100ms latency
-        self.total_latency_saved_ms += estimated_latency_saved
-        metrics["latency_ms"] = estimated_latency_saved
-
-        return output, metrics
+        return output, {
+            "cache_hit": hit,
+            "latency_ms": (time.perf_counter() - start) * 1000,
+        }
 
     def get_optimization_stats(self) -> Dict[str, Any]:
         """Get overall optimization statistics"""
-        cache_hit_rate = self.prompt_cache.get_hit_rate()
-        memory_usage = self.paged_attention.get_memory_usage()
-        spec_stats = (
-            self.speculative_decoder.get_stats() if self.speculative_decoder else {}
-        )
-
         return {
-            "prompt_cache_hit_rate": cache_hit_rate,
-            "memory_usage": memory_usage,
-            "speculative_decoding": spec_stats,
-            "total_latency_saved_ms": self.total_latency_saved_ms,
+            "prompt_cache_hit_rate": self.prompt_cache.get_hit_rate(),
+            "memory_usage": self.paged_attention.get_memory_usage(),
         }

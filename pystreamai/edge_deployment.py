@@ -101,93 +101,56 @@ class EdgeDeviceSpec:
         ))
 
 
+def _not_implemented(what: str) -> NotImplementedError:
+    return NotImplementedError(f"{what} is not implemented; no file was read or written")
+
+
 class ModelQuantizer:
-    """Quantize models for edge deployment"""
+    """Quantization entry points. Not implemented: every method raises."""
 
     @staticmethod
     def quantize_int8(model_path: str, output_path: str) -> Dict[str, Any]:
         """Post-training quantization to INT8"""
-        logger.info(f"Quantizing to INT8: {model_path}")
-
-        return {
-            "original_size_mb": 100,  # Would measure actual
-            "quantized_size_mb": 25,
-            "compression_ratio": 4.0,
-            "expected_speedup": 3.0,
-            "accuracy_drop": 0.5,  # Percent
-        }
+        raise _not_implemented("INT8 quantization")
 
     @staticmethod
     def quantize_int4(model_path: str, output_path: str) -> Dict[str, Any]:
-        """INT4 quantization (extreme compression)"""
-        logger.info(f"Quantizing to INT4: {model_path}")
-
-        return {
-            "original_size_mb": 100,
-            "quantized_size_mb": 13,
-            "compression_ratio": 8.0,
-            "expected_speedup": 5.0,
-            "accuracy_drop": 2.0,
-        }
+        """INT4 quantization"""
+        raise _not_implemented("INT4 quantization")
 
     @staticmethod
     def quantize_fp16(model_path: str, output_path: str) -> Dict[str, Any]:
-        """FP16 quantization (safe)"""
-        logger.info(f"Quantizing to FP16: {model_path}")
-
-        return {
-            "original_size_mb": 100,
-            "quantized_size_mb": 50,
-            "compression_ratio": 2.0,
-            "expected_speedup": 1.5,
-            "accuracy_drop": 0.0,
-        }
+        """FP16 quantization"""
+        raise _not_implemented("FP16 quantization")
 
 
 class EdgeModelCompiler:
-    """Compile models for edge deployment"""
+    """Model conversion entry points. Not implemented: every method raises."""
 
     @staticmethod
     def compile_tflite(model_path: str, target_device: EdgeDevice) -> str:
         """Compile to TensorFlow Lite (mobile)"""
-        logger.info(f"Compiling to TFLite for {target_device.value}")
-
-        output_path = f"{Path(model_path).stem}.tflite"
-        # Simplified - would call actual TFLite converter
-        return output_path
+        raise _not_implemented("TFLite conversion")
 
     @staticmethod
     def compile_onnx_mobile(model_path: str, target_device: EdgeDevice) -> str:
         """Compile to ONNX Runtime Mobile"""
-        logger.info(f"Compiling ONNX for {target_device.value}")
-
-        output_path = f"{Path(model_path).stem}.onnx"
-        return output_path
+        raise _not_implemented("ONNX Runtime Mobile conversion")
 
     @staticmethod
     def compile_wasm(model_path: str) -> str:
         """Compile to WebAssembly"""
-        logger.info(f"Compiling to WASM: {model_path}")
-
-        output_path = f"{Path(model_path).stem}.wasm"
-        # Would use wasm-pack or similar
-        return output_path
+        raise _not_implemented("WebAssembly compilation")
 
     @staticmethod
     def compile_core_ml(model_path: str) -> str:
         """Compile to Core ML (iOS)"""
-        logger.info(f"Compiling to Core ML: {model_path}")
-
-        output_path = f"{Path(model_path).stem}.mlmodel"
-        return output_path
+        raise _not_implemented("Core ML conversion")
 
     @staticmethod
     def compile_tflite_gpu(model_path: str) -> str:
         """Compile TFLite with GPU delegate"""
-        logger.info(f"Compiling TFLite with GPU delegate: {model_path}")
-
-        output_path = f"{Path(model_path).stem}_gpu.tflite"
-        return output_path
+        raise _not_implemented("TFLite GPU conversion")
 
 
 class EdgeDeploymentPipeline:
@@ -202,11 +165,10 @@ class EdgeDeploymentPipeline:
         """Prepare model for edge deployment"""
         logger.info(f"Preparing model for {self.target_device.value}")
 
-        # Check model size
-        model_size_mb = 100  # Would measure actual
+        model_size_mb = self._model_size_mb()
         if model_size_mb > self.device_spec.max_model_size_mb:
             logger.warning(
-                f"Model too large: {model_size_mb}MB > "
+                f"Model too large: {model_size_mb:.1f}MB > "
                 f"{self.device_spec.max_model_size_mb}MB"
             )
 
@@ -245,32 +207,22 @@ class EdgeDeploymentPipeline:
             "compiled_path": compiled,
         }
 
+    def _model_size_mb(self) -> float:
+        return Path(self.model_path).stat().st_size / (1024 * 1024)
+
     def get_deployment_checklist(self) -> Dict[str, bool]:
-        """Get deployment readiness checklist"""
+        """Check the real model file against the device's limits"""
+        size_mb = self._model_size_mb()
         return {
-            "model_size_ok": 100 <= self.device_spec.max_model_size_mb,
-            "quantization_available": True,
-            "runtime_available": True,
-            "storage_sufficient": True,
-            "memory_sufficient": True,
+            "model_size_ok": size_mb <= self.device_spec.max_model_size_mb,
+            "storage_sufficient": size_mb <= self.device_spec.storage_mb,
+            "quantization_available": False,
+            "compilation_available": False,
         }
 
     def estimate_inference_latency(self) -> Dict[str, float]:
-        """Estimate inference latency on edge device"""
-        base_latency_ms = 100  # Baseline
-
-        # Factor in device capabilities
-        if self.device_spec.gpu:
-            base_latency_ms *= 0.5  # GPU 2x faster
-
-        if self.device_spec.cpu_cores >= 8:
-            base_latency_ms *= 0.8  # Multi-core 20% faster
-
-        return {
-            "estimated_latency_ms": base_latency_ms,
-            "p95_latency_ms": base_latency_ms * 1.3,
-            "throughput_req_sec": 1000 / base_latency_ms,
-        }
+        """Not implemented: latency has to be measured on the device."""
+        raise NotImplementedError("latency estimation is not implemented; measure on the device")
 
 
 class EdgeMonitoring:

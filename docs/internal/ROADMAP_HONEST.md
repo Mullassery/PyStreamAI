@@ -76,6 +76,13 @@ one of those.
 
 ## 3. Fake / placeholder code - needs real implementation or deletion
 
+> **Resolved 2026-12-27 for the Python modules and Rust `Platform`:** nothing below
+> returns fabricated results any more. Prompt caching returns the model's real earlier
+> output; speculative decoding, quantization, model compilation, edge latency estimates
+> and `_core.Platform.train/serve/predict` raise `NotImplementedError`. They still need a
+> real implementation. The entries are kept as the record of what was wrong. The unused
+> Rust modules are unchanged.
+
 These are not "planned features" - they are checked-in code that returns
 fabricated results regardless of input, and neither module is imported by
 `pystreamai/__init__.py` or mentioned in this README's main feature list.
