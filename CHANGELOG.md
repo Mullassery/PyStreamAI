@@ -14,6 +14,11 @@ history here for `v0.1.0` through `v2.1.0`. For that history, see
 ## [Unreleased]
 
 ### Fixed
+- Prompt caching returned the prompt plus the text `cached_response`. It now returns the
+  model output stored for that exact prompt and token limit.
+- Speculative decoding, quantization, edge compilation, edge latency estimates and
+  `_core.Platform.train/serve/predict` returned made-up results. They now raise
+  `NotImplementedError`.
 - `pyproject.toml`'s `[onnx]` extra was missing the `onnx` package itself,
   so `tests/test_onnx_runtime.py` / `tests/test_platform_onnx_predict.py`
   were silently skipped in CI. Added `onnx>=1.15.0,<1.23.0` to the

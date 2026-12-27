@@ -179,40 +179,21 @@ endpoint = platform.serve(
 
 ## LLM-Specific Optimization
 
-### Speculative Decoding (2-3x speedup)
+### Prompt Caching (exact repeats)
 
 ```python
 from pystreamai.llm_optimization import LLMOptimizationEngine
 
 engine = LLMOptimizationEngine(model)
-engine.enable_speculative_decoding(draft_model)
 
-output, metrics = engine.generate("What is AI?")
-print(f"Speedup: {metrics['speculative_speedup']:.2f}x")
+output, metrics = engine.generate("What is AI?")  # calls the model
+output, metrics = engine.generate("What is AI?")  # returns the stored output
+assert metrics["cache_hit"]
 ```
 
-### Prompt Caching (1-2x speedup for repeated prompts)
-
-```python
-engine = LLMOptimizationEngine(model)
-engine.enable_prompt_caching()
-
-# First call: slow (caches prompt)
-output1 = engine.generate("Question: What is AI?")
-
-# Second call with same prompt: faster (uses cache)
-output2 = engine.generate("Question: What is AI?")  # ~2x faster
-```
-
-### Paged Attention (Memory efficient)
-
-```python
-engine = LLMOptimizationEngine(model)
-engine.enable_paged_attention()
-
-# Can now handle longer sequences without OOM
-output = engine.generate("Long prompt...", max_tokens=1000)
-```
+Speculative decoding is **not implemented**: `enable_speculative_decoding()` raises
+`NotImplementedError`. `enable_paged_attention()` only switches on page bookkeeping; it
+does not change how the model runs.
 
 ## Caching Strategies
 
@@ -263,43 +244,17 @@ result2 = cache.get_result("bert", {"text": "hello"})  # Instant
 
 ## Edge Optimization
 
-### Mobile Deployment
+`pystreamai.edge_deployment` can tell you whether a model file fits a device:
 
 ```python
 from pystreamai.edge_deployment import EdgeDeploymentPipeline, EdgeDevice
 
-# Prepare model for iOS
-pipeline = EdgeDeploymentPipeline("model.onnx", EdgeDevice.MOBILE_IOS)
-result = pipeline.prepare_model()
-
-# Model is now:
-# - Quantized to INT8 (75% smaller)
-# - Compiled to Core ML
-# - Optimized for A15 GPU
-```
-
-### Raspberry Pi Deployment
-
-```python
-# Prepare for Raspberry Pi (CPU only)
 pipeline = EdgeDeploymentPipeline("model.onnx", EdgeDevice.RASPBERRY_PI)
-result = pipeline.prepare_model()
-
-# Model is now:
-# - Quantized to INT4 (90% smaller)
-# - Compiled to ONNX Runtime
-# - Optimized for ARM64
+print(pipeline.get_deployment_checklist())
 ```
 
-### Browser Deployment (WASM)
-
-```python
-# Prepare for browser
-pipeline = EdgeDeploymentPipeline("model.onnx", EdgeDevice.BROWSER_WASM)
-result = pipeline.prepare_model()
-
-# Model runs entirely in browser, no server needed
-```
+Quantizing and converting models (Core ML, TFLite, ONNX Mobile, WASM) is **not
+implemented**; `prepare_model()` raises `NotImplementedError`.
 
 ## Latency Optimization
 

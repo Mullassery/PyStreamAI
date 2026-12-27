@@ -69,17 +69,17 @@ This is an honest list of known limitations. Read it before relying on the proje
   have no auth of any kind — do not expose them to an untrusted network without a
   reverse proxy/API gateway in front.
 - **No CLI.** `pystreamai --version` does not exist.
-- **The Rust extension's `Platform.train()`/`serve()`/`predict()` do nothing real.**
-  They `format!()` their arguments into a string and return it. The `pystreamai._core`
+- **The Rust extension's `Platform.train()`/`serve()`/`predict()` are not implemented.**
+  They raise `NotImplementedError`. The `pystreamai._core`
   extension is a separate prototype, not wired into the Python layer, and its GPU/TensorRT
   speedup numbers are hardcoded domain constants, not measurements.
 - **`pystreamai.gpu` is advisory only.** `GPUOptimizer` / `InferenceOptimizationPlan` /
   `MultiGPUInference` return hardcoded industry rule-of-thumb constants; only
   `detect_available_gpus()` does real work (queries `torch.cuda`).
-- **`pystreamai.llm_optimization` and `pystreamai.edge_deployment` are interface
-  sketches, not working code.** `SpeculativeDecoder` never calls the models passed to
-  it, `LLMOptimizationEngine`'s cache-hit path returns `prompt + "cached_response"`,
-  and `ModelQuantizer`/`EdgeModelCompiler` never touch the file they are given. Both
+- **`pystreamai.llm_optimization` and `pystreamai.edge_deployment` are mostly
+  unimplemented.** In the first, only exact-prompt output caching works. In the second,
+  only the device specs and the model-size check do. Speculative decoding, quantization
+  and model compilation raise `NotImplementedError`. Both
   modules are importable directly but not exported from `pystreamai/__init__.py`.
 - **No verified benchmark results.** Earlier READMEs claimed "40-50x faster" / "5ms per
   request"; those came from a script that printed a fixed string and from hardcoded
@@ -95,7 +95,7 @@ This is an honest list of known limitations. Read it before relying on the proje
 
 ## Project status
 
-**Early / alpha.** Current version **2.1.0** (`Development Status :: 3 - Alpha`). The
+**Early / alpha.** Current version **2.1.3** (`Development Status :: 3 - Alpha`). The
 Python deployment layer is real and under active cleanup; the Rust extension is a
 disconnected prototype. v2.0.0 introduced breaking changes to `TrainingJob.wait()`,
 `Platform.serve()`, `InferenceServer.predict()`, and `create_api_server()` — see the
