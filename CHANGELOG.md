@@ -13,6 +13,14 @@ history here for `v0.1.0` through `v2.1.0`. For that history, see
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-29
+
+### Added
+
+- The model registry can upload a model to the Hugging Face Hub.
+
+## [2.1.3] - 2026-10-23
+
 ### Fixed
 - `pyproject.toml`'s `[onnx]` extra was missing the `onnx` package itself,
   so `tests/test_onnx_runtime.py` / `tests/test_platform_onnx_predict.py`
@@ -75,8 +83,6 @@ history here for `v0.1.0` through `v2.1.0`. For that history, see
   in this codebase (`grep -r "os.environ\|os.getenv" pystreamai/ src/`
   returns nothing). Kept unremoved, it implied config surface that
   doesn't exist.
-
-## [2.1.3] - 2026-10-23
 
 ### Added
 - Exported native GPU helper types from the public API.
